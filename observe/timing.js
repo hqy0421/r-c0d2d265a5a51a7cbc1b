@@ -22,7 +22,7 @@ function limitHistory(history, count) {
   }
 }
 
-function quantile(values, fraction) {
+export function quantile(values, fraction) {
   if (values.length === 0) {
     return null;
   }

@@ -32,6 +32,7 @@ export class Workbench {
     this.log = new FrameLog(frame => {
       renderFrame(this.side, frame);
       this.monitor.refresh(this.drawing.paper);
+      this.observeTrial(frame);
     });
     this.monitor = new FrameMonitor(this.log);
     this.navigator = new Navigator(point => {
@@ -335,12 +336,56 @@ export class Workbench {
   }
 
   saveSample(kind) {
-    const saved = this.trials.record(kind, this.log);
-    if (saved) {
-      this.side.raster.status.textContent = saved.message;
-      this.side.root.querySelector('[data-action=trace]').disabled = false;
-      renderTrials(this.side, this.trials);
+    this.trials.cancel();
+    if (kind === 'frame') {
+      const saved = this.trials.record('frame', this.log);
+      if (saved) {
+        this.side.raster.status.textContent = saved.message;
+        this.side.root.querySelector('[data-action=trace]').disabled = false;
+        renderTrials(this.side, this.trials);
+      }
+      return;
     }
+    const view = this.camera.snapshot();
+    const context = {
+      drawing: this.drawing.id,
+      edition: this.drawing.edition,
+      station: this.currentStation(view)
+    };
+    const started = kind === 'cold'
+      ? this.trials.beginCold(context)
+      : this.trials.beginWarm(context);
+    if (kind === 'cold') {
+      this.engine.evict('冷样清零');
+    } else {
+      this.engine.request('暖样重绘');
+    }
+    this.side.raster.status.textContent = started.message;
+    renderTrials(this.side, this.trials);
+  }
+
+  currentStation(view) {
+    for (const station of this.drawing.specimen.stations) {
+      if (Math.abs(station.x - view.center.x) < 1 && Math.abs(station.y - view.center.y) < 1) {
+        return station.id;
+      }
+    }
+    return null;
+  }
+
+  observeTrial(frame) {
+    if (!this.trials.pending) {
+      return;
+    }
+    const outcome = this.trials.observe(frame);
+    if (!outcome) {
+      return;
+    }
+    if (outcome.sample) {
+      this.side.root.querySelector('[data-action=trace]').disabled = false;
+    }
+    this.side.raster.status.textContent = outcome.message;
+    renderTrials(this.side, this.trials);
   }
 
   saveTrace() {

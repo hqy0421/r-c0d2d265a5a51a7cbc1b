@@ -40,6 +40,7 @@ export function comparisonFields(report) {
   }
   return [
     ['状态', report.notes[0]],
+    ['合计帧工作差', msText(report.totalMs)],
     ['中位帧工作差', msText(report.medianMs)],
     ['新绘图块差', report.newTiles],
     ['缓存差', (report.retainedBytes < 0 ? '−' : '+') + bytesText(Math.abs(report.retainedBytes))]

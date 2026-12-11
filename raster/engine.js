@@ -41,6 +41,12 @@ export class RasterEngine {
     this.request(reason, true);
   }
 
+  evict(reason) {
+    this.cache.clear();
+    this.queue.clear();
+    this.request(reason, true);
+  }
+
   setDrawing(drawing, camera) {
     this.drawing = drawing;
     this.camera = camera;
@@ -99,6 +105,7 @@ export class RasterEngine {
   draw(timestamp) {
     this.frameHandle = null;
     const start = performance.now();
+    const resident = this.cache.report();
     if (this.needsCoverage) {
       this.cover();
     }
@@ -121,6 +128,7 @@ export class RasterEngine {
       visible: composition.count,
       drawn: composition.drawn,
       pending: this.queue.size,
+      resident,
       stageBytes: composition.stageBytes,
       cache: this.cache.report(),
       compositeMs: end - formed,

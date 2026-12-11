@@ -146,7 +146,8 @@ function slotLabel(slot) {
   if (!slot) {
     return '空';
   }
-  return '#' + slot.frame + ' · R' + slot.edition + ' · ' + slot.level + ' px/u';
+  return '#' + slot.frame + ' · R' + slot.edition + ' · ' + slot.level
+    + ' px/u · ' + slot.trail.summary.count + ' 帧 · ' + slot.status;
 }
 
 export function renderTrials(sidebar, book) {
@@ -154,5 +155,9 @@ export function renderTrials(sidebar, book) {
     ['冷样', slotLabel(book.slots.cold)],
     ['暖样', slotLabel(book.slots.warm)]
   ]);
-  setReadout(sidebar.trial.result, comparisonFields(book.comparison()));
+  const pending = book.pending;
+  const fields = pending
+    ? [['状态', (pending === 'cold' ? '冷样' : '暖样') + '取样中…']]
+    : comparisonFields(book.comparison());
+  setReadout(sidebar.trial.result, fields);
 }

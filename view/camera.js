@@ -3,6 +3,19 @@ import { box, centerOf, clamp, intersection } from '../drawing/geometry.js';
 const MIN_ZOOM = 0.055;
 const MAX_ZOOM = 4;
 
+const CENTER_TOLERANCE = 0.5;
+const ZOOM_TOLERANCE = 1e-6;
+
+export function sameCameraView(a, b) {
+  return Boolean(a && b)
+    && Math.abs(a.center.x - b.center.x) <= CENTER_TOLERANCE
+    && Math.abs(a.center.y - b.center.y) <= CENTER_TOLERANCE
+    && Math.abs(a.zoom - b.zoom) <= ZOOM_TOLERANCE
+    && a.width === b.width
+    && a.height === b.height
+    && a.ratio === b.ratio;
+}
+
 export class Camera {
   constructor(paper) {
     this.paper = paper;
